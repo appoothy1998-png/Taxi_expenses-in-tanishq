@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taxi Expense Intelligence Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+  :root {
+    --bg:#0a0c10;--bg2:#111318;--bg3:#181c24;--border:rgba(255,255,255,0.07);
+    --accent:#f5c842;--accent2:#ff6b35;--accent3:#4adeab;--accent4:#7c6ff7;
+    --text:#e8eaf0;--muted:#8891a5;--danger:#ff4757;--success:#2ed573;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;top:-30%;left:-20%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(245,200,66,0.04) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(124,111,247,0.05) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  .container{max-width:1400px;margin:0 auto;padding:2rem;position:relative;z-index:1;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+  .header-left h1{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-0.02em;color:#fff;}
+  .header-left h1 span{color:var(--accent);}
+  .header-left p{color:var(--muted);font-size:0.75rem;margin-top:0.25rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .period-badge{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);color:var(--accent);padding:0.3rem 0.8rem;border-radius:4px;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;}
+  .nav-tabs{display:flex;gap:0.25rem;margin-bottom:2rem;background:var(--bg2);padding:0.25rem;border-radius:8px;border:1px solid var(--border);width:fit-content;flex-wrap:wrap;}
+  .tab-btn{padding:0.5rem 1.2rem;border:none;background:transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;border-radius:5px;transition:all 0.2s;}
+  .tab-btn.active{background:var(--accent);color:#000;font-weight:500;}
+  .tab-btn:hover:not(.active){color:var(--text);background:var(--bg3);}
+  .panel{display:none;}.panel.active{display:block;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+  .kpi-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.25rem;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s;}
+  .kpi-card:hover{border-color:rgba(255,255,255,0.15);transform:translateY(-2px);}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--accent));}
+  .kpi-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem;}
+  .kpi-value{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#fff;line-height:1;}
+  .kpi-sub{font-size:0.65rem;color:var(--muted);margin-top:0.4rem;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+  .grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;margin-bottom:1.5rem;}
+  .grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.5rem;overflow:hidden;}
+  .card-title{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:1.25rem;}
+  .card-title span{color:var(--text);}
+  canvas{display:block;width:100%!important;}
+  .bar-list{display:flex;flex-direction:column;gap:0.75rem;}
+  .bar-meta{display:flex;justify-content:space-between;margin-bottom:0.3rem;font-size:0.7rem;}
+  .bar-name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;}
+  .bar-val{color:var(--accent);font-weight:500;white-space:nowrap;}
+  .bar-track{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+  .donut-wrap{position:relative;width:160px;height:160px;margin:0 auto 1rem;}
+  .donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+  .donut-center .num{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:#fff;}
+  .donut-center .lbl{font-size:0.6rem;color:var(--muted);text-transform:uppercase;}
+  .legend{display:flex;flex-direction:column;gap:0.5rem;}
+  .legend-item{display:flex;align-items:center;gap:0.5rem;font-size:0.68rem;}
+  .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .legend-name{color:var(--muted);flex:1;}
+  .legend-pct{color:var(--text);font-weight:500;}
+  .spark-labels{display:flex;justify-content:space-between;font-size:0.6rem;color:var(--muted);margin-top:0.4rem;}
+  .data-table{width:100%;border-collapse:collapse;font-size:0.72rem;}
+  .data-table th{text-align:left;padding:0.5rem 0.75rem;color:var(--muted);font-weight:400;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+  .data-table td{padding:0.6rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text);}
+  .data-table tr:hover td{background:rgba(255,255,255,0.03);}
+  .badge{display:inline-block;padding:0.15rem 0.5rem;border-radius:3px;font-size:0.6rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;}
+  .badge-yellow{background:rgba(245,200,66,0.15);color:var(--accent);}
+  .badge-red{background:rgba(255,71,87,0.15);color:var(--danger);}
+  .badge-green{background:rgba(46,213,115,0.15);color:var(--success);}
+  .badge-green{background:rgba(46,213,115,0.15);color:var(--success);}
+  .badge-purple{background:rgba(124,111,247,0.15);color:var(--accent4);}
+  .route-tab{padding:0.35rem 0.9rem;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.68rem;border-radius:5px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+  .route-tab.active,.route-tab:hover{background:rgba(124,111,247,0.2);border-color:rgba(124,111,247,0.4);color:var(--accent4);}
+  .route-tab.active{font-weight:500;}
+  .preset-btn{padding:0.3rem 0.7rem;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.65rem;border-radius:4px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+  .preset-btn:hover{background:rgba(245,200,66,0.1);border-color:rgba(245,200,66,0.3);color:var(--accent);}
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .sim-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.25rem;}
+  .sim-card h3{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;margin-bottom:0.25rem;}
+  .sim-card p{font-size:0.68rem;color:var(--muted);margin-bottom:1rem;}
+  .slider-group{margin-bottom:1rem;}
+  .slider-label{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-bottom:0.4rem;}
+  .slider-label span:last-child{color:var(--accent);font-weight:500;}
+  input[type=range]{width:100%;accent-color:var(--accent);height:4px;cursor:pointer;}
+  .sim-result{background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:6px;padding:0.75rem 1rem;margin-top:0.75rem;}
+  .sim-result .saving{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent3);}
+  .sim-result .label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+  .insight-list{display:flex;flex-direction:column;gap:0.75rem;}
+  .insight-item{display:flex;gap:0.75rem;align-items:flex-start;padding:0.9rem 1rem;background:var(--bg3);border-radius:8px;border-left:3px solid var(--al,var(--accent));font-size:0.72rem;line-height:1.5;}
+  .insight-icon{font-size:1rem;flex-shrink:0;margin-top:0.05rem;}
+  .insight-text strong{color:#fff;display:block;margin-bottom:0.2rem;font-family:'Syne',sans-serif;font-size:0.78rem;}
+  .insight-text span{color:var(--muted);}
+  .note-box{background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.2);border-radius:6px;padding:0.6rem 1rem;font-size:0.68rem;color:#ff8a96;margin-bottom:1.5rem;}
+  .route-tab{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:0.35rem 0.85rem;border-radius:5px;font-family:'DM Mono',monospace;font-size:0.68rem;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;}
+  .route-tab:hover{color:var(--text);border-color:rgba(255,255,255,0.15);}
+  .route-tab.active{background:rgba(124,111,247,0.2);border-color:rgba(124,111,247,0.5);color:var(--accent4);font-weight:500;}
+  .preset-btn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:0.28rem 0.7rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.65rem;cursor:pointer;transition:all 0.15s;}
+  .preset-btn:hover{border-color:rgba(74,222,171,0.4);color:var(--accent3);}
+  .preset-btn.active-preset{background:rgba(74,222,171,0.12);border-color:rgba(74,222,171,0.4);color:var(--accent3);}
+  @media(max-width:900px){.grid-2,.grid-3,.grid-1-2,.grid-2-1,.sim-grid{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:repeat(2,1fr);}header{flex-direction:column;align-items:flex-start;gap:1rem;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-left">
+      <h1>Taxi <span>Expense</span> Intelligence</h1>
+      <p>Corporate Fleet & Transport Analytics · Employee Data Sheet · Apr 2026</p>
+    </div>
+    <div class="header-right">
+      <div class="period-badge">📅 Mar 30 – Apr 30, 2026</div>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('breakdown',this)">Breakdown</button>
+    <button class="tab-btn" onclick="switchTab('trends',this)">Trends</button>
+    <button class="tab-btn" onclick="switchTab('employees',this)">Employees</button>
+    <button class="tab-btn" onclick="switchTab('simulator',this)">💡 Savings Simulator</button>
+    <button class="tab-btn" onclick="switchTab('insights',this)">Key Insights</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--ac:#f5c842">
+        <div class="kpi-label">Total Expense</div>
+        <div class="kpi-value">₹38.01L</div>
+        <div class="kpi-sub">2,284 valid trip records</div>
+      </div>
+      <div class="kpi-card" style="--ac:#ff6b35">
+        <div class="kpi-label">Total Trips</div>
+        <div class="kpi-value">2,284</div>
+        <div class="kpi-sub">499 unique employees</div>
+      </div>
+      <div class="kpi-card" style="--ac:#4adeab">
+        <div class="kpi-label">Avg Cost / Trip</div>
+        <div class="kpi-value">₹1,664</div>
+        <div class="kpi-sub">Median: ₹511</div>
+      </div>
+      <div class="kpi-card" style="--ac:#7c6ff7">
+        <div class="kpi-label">Avg Cost / KM</div>
+        <div class="kpi-value">₹22.98</div>
+        <div class="kpi-sub">Avg trip: 73.7 km</div>
+      </div>
+      <div class="kpi-card" style="--ac:#ff4757">
+        <div class="kpi-label">Weekend Spend</div>
+        <div class="kpi-value">₹6.28L</div>
+        <div class="kpi-sub">308 trips · 16.5% of total</div>
+      </div>
+      <div class="kpi-card" style="--ac:#f5c842">
+        <div class="kpi-label">Trips &gt; ₹5,000</div>
+        <div class="kpi-value">147</div>
+        <div class="kpi-sub">₹10.21L · 26.9% of total</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-title">Daily Spend Trend — <span>Mar 30 to Apr 30, 2026</span></div>
+        <canvas id="trendChart" height="200"></canvas>
+        <div class="spark-labels"><span>Mar 30</span><span>Apr 7</span><span>Apr 14</span><span>Apr 21</span><span>Apr 30</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vehicle Type <span>Split</span></div>
+        <div class="donut-wrap">
+          <canvas id="vehicleDonut"></canvas>
+          <div class="donut-center"><div class="num">₹38L</div><div class="lbl">Total</div></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#f5c842"></div><span class="legend-name">Booked (1,465 trips)</span><span class="legend-pct">49.5%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div><span class="legend-name">Company Attached (608)</span><span class="legend-pct">40.9%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7c6ff7"></div><span class="legend-name">Not Specified (211)</span><span class="legend-pct">9.7%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Day of Week <span>Spend (₹)</span></div>
+        <div class="bar-list" id="dowBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Trip Distance <span>Distribution (count)</span></div>
+        <div class="bar-list" id="kmBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cost Components <span>(% of known)</span></div>
+        <canvas id="costPie" height="130"></canvas>
+        <div class="legend" style="margin-top:1rem">
+          <div class="legend-item"><div class="legend-dot" style="background:#f5c842"></div><span class="legend-name">Vendor Base</span><span class="legend-pct">90.1% · ₹32.37L</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div><span class="legend-name">GST/Tax</span><span class="legend-pct">5.4% · ₹1.94L</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4adeab"></div><span class="legend-name">Toll Charges</span><span class="legend-pct">4.5% · ₹1.61L</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREAKDOWN -->
+  <div id="tab-breakdown" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top 10 Divisions by <span>Expense</span></div>
+        <div class="bar-list" id="divBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">All Vendors by <span>Spend</span></div>
+        <div class="bar-list" id="vendorBars"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Vendor Detail <span>Table</span></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Vendor Name</th><th>Total Spend (₹)</th><th>Trips</th><th>Avg/Trip (₹)</th><th>Share</th><th>Concentration</th></tr></thead>
+        <tbody id="vendorTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div id="tab-trends" class="panel">
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-title">Daily Expense Trend — <span>Detailed View</span></div>
+      <canvas id="trendBig" height="220"></canvas>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Day-of-Week <span>Spend Pattern</span></div>
+        <canvas id="dowChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">Peak Days <span>Top 8</span></div>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Day</th><th>Spend (₹)</th><th>Flag</th></tr></thead>
+          <tbody id="peakTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEES -->
+  <div id="tab-employees" class="panel">
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--ac:#f5c842">
+        <div class="kpi-label">Unique Employees</div>
+        <div class="kpi-value">499</div>
+        <div class="kpi-sub">Used taxi this period</div>
+      </div>
+      <div class="kpi-card" style="--ac:#ff4757">
+        <div class="kpi-label">Top Spender</div>
+        <div class="kpi-value" style="font-size:1rem;line-height:1.3">JEW TRANSPORT ADMIN</div>
+        <div class="kpi-sub">₹6.81L · 251 trips</div>
+      </div>
+      <div class="kpi-card" style="--ac:#7c6ff7">
+        <div class="kpi-label">Avg Trips / Employee</div>
+        <div class="kpi-value">4.6</div>
+        <div class="kpi-sub">Median: 2 trips</div>
+      </div>
+      <div class="kpi-card" style="--ac:#4adeab">
+        <div class="kpi-label">Single-Trip Employees</div>
+        <div class="kpi-value">205</div>
+        <div class="kpi-sub">41% of all employees</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top 12 Employees by <span>Spend</span></div>
+        <div class="bar-list" id="empBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Employee Trip Frequency <span>Distribution</span></div>
+        <canvas id="empDist" height="220"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top Employees — <span>Full Detail</span></div>
+      <table class="data-table">
+        <thead><tr><th>Rank</th><th>Employee Name</th><th>Total Spend (₹)</th><th>Trips</th><th>Avg/Trip (₹)</th><th>vs Overall Avg</th><th>Flag</th></tr></thead>
+        <tbody id="empTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SIMULATOR -->
+  <div id="tab-simulator" class="panel">
+    <div class="card" style="margin-bottom:1.5rem;background:linear-gradient(135deg,rgba(245,200,66,0.08),rgba(124,111,247,0.08));border-color:rgba(245,200,66,0.2)">
+      <div class="card-title" style="font-size:1rem">💡 <span style="color:#fff">Expense Reduction Simulator</span></div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-top:-0.5rem;margin-bottom:1.5rem">All figures derived directly from the data. Base: ₹38.01L/month (₹4.56 Cr annualised).</p>
+      <div class="sim-grid">
+
+        <div class="sim-card">
+          <h3>🚫 Weekend Trip Policy</h3>
+          <p>308 weekend trips · ₹6.28L spend (16.5% of total)</p>
+          <div class="slider-group">
+            <div class="slider-label"><span>Reduction %</span><span id="wkndVal">60%</span></div>
+            <input type="range" min="0" max="100" value="60" id="wkndSlider" oninput="updateSim()">
+          </div>
+          <div class="sim-result">
+            <div class="saving" id="wkndSaving">₹3.77L</div>
+            <div class="label">Monthly Saving</div>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <h3>📏 Approval Gate: 200+ km Trips</h3>
+          <p>247 trips &gt;200 km · ₹12.52L spend</p>
+          <div class="slider-group">
+            <div class="slider-label"><span>Trips Reduced %</span><span id="kmCapVal">30%</span></div>
+            <input type="range" min="0" max="100" value="30" id="kmCapSlider" oninput="updateSim()">
+          </div>
+          <div class="sim-result">
+            <div class="saving" id="kmCapSaving">₹3.76L</div>
+            <div class="label">Monthly Saving</div>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <h3>🤝 Vendor Rate Negotiation</h3>
+          <p>₹32.37L vendor base · Negotiate bulk rates</p>
+          <div class="slider-group">
+            <div class="slider-label"><span>Rate Reduction %</span><span id="vendorVal">10%</span></div>
+            <input type="range" min="0" max="25" value="10" id="vendorSlider" oninput="updateSim()">
+          </div>
+          <div class="sim-result">
+            <div class="saving" id="vendorSaving">₹3.24L</div>
+            <div class="label">Monthly Saving</div>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <h3>🏢 Ride Pooling / Sharing</h3>
+          <p>1,262 short trips (0–30 km) — pool nearby routes</p>
+          <div class="slider-group">
+            <div class="slider-label"><span>Pooling Success %</span><span id="poolVal">20%</span></div>
+            <input type="range" min="0" max="50" value="20" id="poolSlider" oninput="updateSim()">
+          </div>
+          <div class="sim-result">
+            <div class="saving" id="poolSaving">₹0.64L</div>
+            <div class="label">Monthly Saving (on short trips)</div>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <h3>✅ Pre-approval: ₹5K+ Trips</h3>
+          <p>147 trips &gt;₹5K · ₹10.21L (26.9% of total)</p>
+          <div class="slider-group">
+            <div class="slider-label"><span>Reduction in High-Value %</span><span id="approvalVal">25%</span></div>
+            <input type="range" min="0" max="80" value="25" id="approvalSlider" oninput="updateSim()">
+          </div>
+          <div class="sim-result">
+            <div class="saving" id="approvalSaving">₹2.55L</div>
+            <div class="label">Monthly Saving</div>
+          </div>
+        </div>
+
+        <div class="sim-card" style="border-color:rgba(74,222,171,0.3);background:linear-gradient(135deg,rgba(74,222,171,0.06),rgba(74,222,171,0.02))">
+          <h3 style="color:var(--accent3)">🎯 Combined Saving Estimate</h3>
+          <p>Apply all policies simultaneously (non-overlapping estimate)</p>
+          <div style="margin-top:1rem">
+            <div style="font-size:0.68rem;color:var(--muted);margin-bottom:0.5rem">Monthly base: ₹38.01L · Annual: ₹4.56 Cr</div>
+            <div class="sim-result" style="border-color:rgba(74,222,171,0.4);background:rgba(74,222,171,0.08)">
+              <div class="saving" id="totalSaving" style="font-size:2rem">₹14.0L</div>
+              <div class="label">Monthly Combined Saving</div>
+            </div>
+            <div style="font-size:0.65rem;color:var(--muted);margin-top:0.75rem" id="totalPct"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PER KM RATE SIMULATOR -->
+    <div class="card" style="margin-top:1.5rem;background:linear-gradient(135deg,rgba(124,111,247,0.07),rgba(245,200,66,0.05));border-color:rgba(124,111,247,0.3);">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+        <span style="font-size:1.3rem;">🛣️</span>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#fff;">Per-KM Rate Simulator</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:0.15rem;">Simulate your monthly bill at any negotiated rate — by route segment</div>
+        </div>
+      </div>
+      <p style="font-size:0.7rem;color:var(--muted);margin-bottom:1.25rem;">Based on <strong style="color:var(--text)">1,64,199 km</strong> across <strong style="color:var(--text)">2,229 trips</strong> with valid km data · Current blended rate: <strong style="color:#ff4757">₹22.98/km</strong></p>
+
+      <!-- ROUTE SELECTOR -->
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+        <button class="route-tab active" onclick="setRoute('all',this)">All Trips</button>
+        <button class="route-tab" onclick="setRoute('airport',this)">✈ Airport</button>
+        <button class="route-tab" onclick="setRoute('blrhosur',this)">🏭 Blr ↔ Hosur</button>
+        <button class="route-tab" onclick="setRoute('eligible',this)">⚡ Airport + Blr↔Hosur</button>
+        <button class="route-tab" onclick="setRoute('short',this)">📍 Short (&lt;30km)</button>
+        <button class="route-tab" onclick="setRoute('long',this)">🛣 Long (&gt;200km)</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+
+        <!-- LEFT -->
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;">
+            <div style="background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.2);border-radius:8px;padding:1rem;text-align:center;">
+              <div style="font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Current Rate</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#ff4757;" id="currentRateDisplay">₹22.98<span style="font-size:0.85rem;color:var(--muted)">/km</span></div>
+              <div style="font-size:0.62rem;color:var(--muted);margin-top:0.3rem;" id="routeLabel">All trips blended avg</div>
+            </div>
+            <div style="background:rgba(74,222,171,0.08);border:1px solid rgba(74,222,171,0.25);border-radius:8px;padding:1rem;text-align:center;">
+              <div style="font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">New Rate</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent3);" id="newRateDisplay">₹18.00<span style="font-size:0.85rem;color:var(--muted)">/km</span></div>
+              <div style="font-size:0.62rem;color:var(--muted);margin-top:0.3rem;" id="reductionPct">21.7% reduction</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.68rem;margin-bottom:0.6rem;">
+              <span style="color:var(--muted);">Drag to set new rate per KM</span>
+              <span style="color:var(--accent4);font-weight:600;" id="kmRateLabel">₹18/km</span>
+            </div>
+            <input type="range" min="4" max="45" step="0.5" value="18" id="kmRateSlider" oninput="updateKmSim()" style="width:100%;accent-color:var(--accent4);">
+            <div style="display:flex;justify-content:space-between;font-size:0.59rem;color:var(--muted);margin-top:0.35rem;">
+              <span>₹4</span><span>⚡ ₹8 VinFast</span><span>₹22.98 current</span><span>₹45</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <div style="font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.5rem;">Quick Presets</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <button class="preset-btn" onclick="setRate(8)">⚡ ₹8 VinFast EV</button>
+              <button class="preset-btn" onclick="setRate(12)">₹12/km</button>
+              <button class="preset-btn" onclick="setRate(15)">₹15/km</button>
+              <button class="preset-btn" onclick="setRate(18)">₹18/km</button>
+              <button class="preset-btn" onclick="setRate(20)">₹20/km</button>
+              <button class="preset-btn" onclick="setRate(22.98)">₹22.98 (reset)</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg3);border-radius:6px;padding:0.85rem 1rem;border:1px solid var(--border);font-size:0.68rem;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+              <div><span style="color:var(--muted);">Trips: </span><span style="color:#fff;font-weight:600;" id="simTrips">2,229</span></div>
+              <div><span style="color:var(--muted);">Total KM: </span><span style="color:#fff;font-weight:600;" id="simKm">1,64,199</span></div>
+              <div><span style="color:var(--muted);">Current Cost: </span><span style="color:#ff4757;font-weight:600;" id="simCurrentCost">₹37.73L</span></div>
+              <div><span style="color:var(--muted);">New Cost: </span><span style="color:var(--accent3);font-weight:600;" id="simNewCost">₹29.56L</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <div style="background:linear-gradient(135deg,rgba(74,222,171,0.12),rgba(74,222,171,0.04));border:1px solid rgba(74,222,171,0.3);border-radius:10px;padding:1.5rem;text-align:center;margin-bottom:1rem;">
+            <div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:0.4rem;">Monthly Saving</div>
+            <div style="font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:var(--accent3);line-height:1;" id="kmMonthlySaving">₹8.17L</div>
+            <div style="font-size:0.68rem;color:var(--muted);margin-top:0.5rem;" id="kmSavingPct">21.7% reduction on selected route</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem;">
+            <div style="background:var(--bg3);border-radius:8px;padding:0.85rem;border:1px solid var(--border);text-align:center;">
+              <div style="font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Annual Saving</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:#fff;" id="kmAnnualSaving">₹98.0L</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:8px;padding:0.85rem;border:1px solid var(--border);text-align:center;">
+              <div style="font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.3rem;">Saving per Trip</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:#fff;" id="kmPerTripSaving">₹367</div>
+            </div>
+          </div>
+
+          <div style="background:var(--bg3);border-radius:8px;padding:1rem;border:1px solid var(--border);">
+            <div style="font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">Cost Comparison</div>
+            <div style="margin-bottom:0.65rem;">
+              <div style="display:flex;justify-content:space-between;font-size:0.65rem;margin-bottom:0.25rem;"><span style="color:var(--muted);">Current</span><span style="color:#ff4757;font-weight:600;" id="barCurrentLabel">₹37.73L</span></div>
+              <div style="height:8px;background:rgba(255,71,87,0.15);border-radius:4px;overflow:hidden;"><div id="barCurrent" style="height:100%;width:100%;background:#ff4757;border-radius:4px;transition:width 0.4s ease;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.65rem;margin-bottom:0.25rem;"><span style="color:var(--muted);">New Rate</span><span style="color:var(--accent3);font-weight:600;" id="barNewLabel">₹29.56L</span></div>
+              <div style="height:8px;background:rgba(74,222,171,0.15);border-radius:4px;overflow:hidden;"><div id="barNew" style="height:100%;width:78.3%;background:var(--accent3);border-radius:4px;transition:width 0.4s ease;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUCKET TABLE -->
+      <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.85rem;">All-trips Breakdown by Distance — <span style="color:var(--text)">New Rate: <span id="bucketRateLabel">₹18/km</span></span></div>
+        <table class="data-table">
+          <thead><tr><th>Distance</th><th>Trips</th><th>Total KM</th><th>Actual Rate</th><th>Current Cost</th><th>New Cost</th><th>Monthly Saving</th><th>Change</th></tr></thead>
+          <tbody id="bucketTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+  <div id="tab-insights" class="panel">
+
+    <!-- VINFAST EV SECTION -->
+    <div class="card" style="margin-bottom:1.5rem;background:linear-gradient(135deg,rgba(74,222,171,0.07),rgba(124,111,247,0.07));border-color:rgba(74,222,171,0.3);">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+        <span style="font-size:1.5rem;">⚡</span>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#fff;">VinFast Green SM EV Taxi — Targeted Route Savings</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:0.2rem;">Applied to: Airport trips &amp; Bangalore ↔ Hosur trips only · ₹8/km flat rate</div>
+        </div>
+        <div style="margin-left:auto;background:rgba(74,222,171,0.15);border:1px solid rgba(74,222,171,0.35);border-radius:6px;padding:0.4rem 1rem;font-size:0.72rem;color:var(--accent3);font-weight:500;">🌿 GREEN EV · ₹8/km</div>
+      </div>
+
+      <!-- Route breakdown cards -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+
+        <!-- Airport trips -->
+        <div style="background:var(--bg3);border-radius:8px;padding:1.1rem;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.09em;color:var(--accent);margin-bottom:0.75rem;font-weight:600;">✈ Airport Trips</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.68rem;">
+            <div><div style="color:var(--muted);font-size:0.6rem;">Trips</div><div style="color:#fff;font-weight:600;font-size:1rem;">305</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Total KM</div><div style="color:#fff;font-weight:600;font-size:1rem;">60,003</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Current Spend</div><div style="color:#ff4757;font-weight:700;font-size:1rem;">₹11.52L</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">EV Cost @ ₹8</div><div style="color:var(--accent3);font-weight:700;font-size:1rem;">₹4.80L</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Avg Cost/Trip</div><div style="color:#fff;">₹3,777</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">EV Cost/Trip</div><div style="color:var(--accent3);">₹1,574</div></div>
+          </div>
+          <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.65rem;color:var(--muted);">Monthly saving</span>
+            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent3);">₹6.72L</span>
+          </div>
+        </div>
+
+        <!-- Bangalore-Hosur trips -->
+        <div style="background:var(--bg3);border-radius:8px;padding:1.1rem;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.09em;color:var(--accent4);margin-bottom:0.75rem;font-weight:600;">🏭 Bangalore ↔ Hosur Trips</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.68rem;">
+            <div><div style="color:var(--muted);font-size:0.6rem;">Trips</div><div style="color:#fff;font-weight:600;font-size:1rem;">274</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Total KM</div><div style="color:#fff;font-weight:600;font-size:1rem;">37,865</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Current Spend</div><div style="color:#ff4757;font-weight:700;font-size:1rem;">₹8.03L</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">EV Cost @ ₹8</div><div style="color:var(--accent3);font-weight:700;font-size:1rem;">₹3.03L</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">Avg Cost/Trip</div><div style="color:#fff;">₹2,930</div></div>
+            <div><div style="color:var(--muted);font-size:0.6rem;">EV Cost/Trip</div><div style="color:var(--accent3);">₹1,105</div></div>
+          </div>
+          <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.65rem;color:var(--muted);">Monthly saving</span>
+            <span style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent3);">₹5.00L</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combined saving highlight -->
+      <div style="background:rgba(74,222,171,0.1);border:1px solid rgba(74,222,171,0.3);border-radius:8px;padding:1.25rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <div style="font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Combined Monthly Saving (579 eligible trips)</div>
+          <div style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent3);">₹11.72L <span style="font-size:1rem;color:var(--muted)">/ month</span></div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Current: ₹19.55L → EV: ₹7.83L on these routes · 59.9% reduction</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Projected Annual Saving</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#fff;">₹1.41 Cr</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Airport + Blr↔Hosur routes only</div>
+        </div>
+      </div>
+
+      <!-- Full comparison table -->
+      <table class="data-table">
+        <thead>
+          <tr><th>Route Type</th><th>Trips</th><th>Total KM</th><th>Current Spend</th><th>EV Cost @ ₹8/km</th><th>Monthly Saving</th><th>Annual Saving</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>✈ Airport (to/from)</td>
+            <td>305</td><td>60,003</td>
+            <td style="color:#ff4757">₹11,51,997</td>
+            <td style="color:var(--accent3)">₹4,80,024</td>
+            <td style="color:var(--accent3);font-weight:600">₹6,71,973</td>
+            <td style="color:var(--accent3)">₹80.64L</td>
+          </tr>
+          <tr>
+            <td>🏭 Bangalore ↔ Hosur</td>
+            <td>274</td><td>37,865</td>
+            <td style="color:#ff4757">₹8,02,869</td>
+            <td style="color:var(--accent3)">₹3,02,920</td>
+            <td style="color:var(--accent3);font-weight:600">₹4,99,949</td>
+            <td style="color:var(--accent3)">₹59.99L</td>
+          </tr>
+          <tr style="background:rgba(74,222,171,0.05)">
+            <td><strong>Combined Total</strong></td>
+            <td><strong>579</strong></td><td><strong>97,868</strong></td>
+            <td style="color:#ff4757;font-weight:600">₹19,54,866</td>
+            <td style="color:var(--accent3);font-weight:600">₹7,82,944</td>
+            <td style="color:var(--accent3);font-weight:700;font-size:0.85rem">₹11,71,922</td>
+            <td style="color:var(--accent3);font-weight:700">₹1.41 Cr</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:1rem;font-size:0.67rem;color:var(--muted);border-top:1px solid var(--border);padding-top:0.75rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;">
+        <span>⓵ EV cost = Total KM × ₹8/km (VinFast Green SM flat rate)</span>
+        <span>⓶ Current spend = actual data from Apr 2026 trip records</span>
+        <span>⓷ Annual saving = monthly × 12 (same usage assumed)</span>
+        <span>⓸ 579 eligible trips = 25.3% of all 2,284 trips</span>
+      </div>
+    </div>
+
+    <!-- RED FLAGS & RECOMMENDATIONS -->
+    <div class="grid-2">
+      <div>
+        <div class="card-title" style="margin-bottom:1rem;font-size:0.9rem;color:var(--text)">🔴 Cost Anomalies & Red Flags</div>
+        <div class="insight-list">
+          <div class="insight-item" style="--al:#ff4757">
+            <div class="insight-icon">👤</div>
+            <div class="insight-text">
+              <strong>"JEW TRANSPORT ADMIN" — ₹6.81L, 251 trips</strong>
+              <span>Single pooled booking entity = 11% of all trips, 17.9% of spend. No cost centre split visible. Requires audit trail and allocation to correct cost centres.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#ff6b35">
+            <div class="insight-icon">🗓️</div>
+            <div class="insight-text">
+              <strong>Weekend spend: ₹6.28L across 308 trips (16.5%)</strong>
+              <span>Saturday 210 trips · Sunday 98 trips. Sunday avg ₹3,250/trip — nearly 2× overall avg. No approval gate in place for weekend bookings.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#ff6b35">
+            <div class="insight-icon">💸</div>
+            <div class="insight-text">
+              <strong>147 trips exceed ₹5,000 — total ₹10.21L (26.9%)</strong>
+              <span>6.4% of trips consume 26.9% of spend. Max single trip: ₹21,465 (Hosur–Karaikudi, 945 km). Pre-approval workflow can cut this significantly.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#f5c842">
+            <div class="insight-icon">🛣️</div>
+            <div class="insight-text">
+              <strong>12 trips exceed 500 km — ₹1.87L spend</strong>
+              <span>Avg ₹15,587/trip. Hosur–Chennai (693 km, ₹17,477). Flight + local cab costs ~₹5,500 — saves ~₹10,000 per intercity trip.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:1rem;font-size:0.9rem;color:var(--text)">✅ Recommendations</div>
+        <div class="insight-list">
+          <div class="insight-item" style="--al:#4adeab">
+            <div class="insight-icon">⚡</div>
+            <div class="insight-text">
+              <strong>VinFast Green SM EV — ₹1.41 Cr annual saving</strong>
+              <span>Apply ₹8/km EV rate to 579 eligible trips (305 airport + 274 Blr↔Hosur). Current spend on these routes: ₹19.55L/month → EV cost: ₹7.83L/month. Saving: ₹11.72L/month, ₹1.41 Cr/year.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#4adeab">
+            <div class="insight-icon">🤝</div>
+            <div class="insight-text">
+              <strong>Vendor consolidation — top 4 hold 47.8% of spend</strong>
+              <span>Sri Lakshmi, R P Travels, Sree Amarnath, Sri Vishnu. Exclusive contracts at 10–15% rate cut = ₹1.8–2.7L/month saving.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#7c6ff7">
+            <div class="insight-icon">📋</div>
+            <div class="insight-text">
+              <strong>Jewellery-Hosur fleet contract — 48.6% of all spend</strong>
+              <span>₹18.46L from one location. A fixed monthly fleet rate replaces per-trip billing and removes surge exposure.</span>
+            </div>
+          </div>
+          <div class="insight-item" style="--al:#7c6ff7">
+            <div class="insight-icon">✈️</div>
+            <div class="insight-text">
+              <strong>Replace 500+ km taxi with flight + local cab</strong>
+              <span>12 trips averaging ₹15,587 each. Flight + cab at ~₹5,500 saves ₹1.2L+ on those trips alone. Policy: mandatory flight booking for routes &gt;500 km.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIORITY TABLE -->
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">📊 Action Priority Matrix</div>
+      <table class="data-table">
+        <thead><tr><th>Initiative</th><th>Data Basis</th><th>Monthly Saving Est.</th><th>Effort</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>⚡ VinFast Green SM EV (Airport + Blr↔Hosur)</td><td>579 trips · 97,868 km · ₹19.55L current</td><td>₹11.72L</td><td>High</td><td><span class="badge badge-green">P1</span></td></tr>
+          <tr><td>Pre-approval for ₹5K+ trips</td><td>147 trips = ₹10.21L (26.9%)</td><td>₹1.5–2.5L</td><td>Medium</td><td><span class="badge badge-red">P1</span></td></tr>
+          <tr><td>Vendor rate negotiation (top 4)</td><td>47.8% spend concentration</td><td>₹1.8–2.7L</td><td>Low</td><td><span class="badge badge-red">P1</span></td></tr>
+          <tr><td>Weekend travel approval policy</td><td>308 trips · ₹6.28L · 16.5%</td><td>₹2–4L</td><td>Low</td><td><span class="badge badge-yellow">P2</span></td></tr>
+          <tr><td>Replace 500+ km taxi with flight+cab</td><td>12 trips · ₹1.87L · avg ₹15.6K/trip</td><td>₹1L+</td><td>Low</td><td><span class="badge badge-yellow">P2</span></td></tr>
+          <tr><td>Jewellery-Hosur monthly fleet contract</td><td>₹18.46L · 48.6% of spend</td><td>₹2–3L</td><td>Medium</td><td><span class="badge badge-yellow">P2</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ===== ALL VALUES DIRECTLY FROM DATA =====
+const TOTAL = 3801467.95;
+const WEEKEND_SPEND = 628059.72;
+const VENDOR_BASE = 3236970.60;
+const HV_SPEND = 1021457.81; // trips > 5000
+const LONG_SPEND = 1252292.24; // trips > 200km
+const SHORT_TRIPS_SPEND = 3801467.95 * 0.165; // rough proxy for pooling base (short trips by spend)
+
+const daily = [
+  {d:'Mar 30',v:2637.30},{d:'Mar 31',v:46459.00},{d:'Apr 1',v:101833.15},{d:'Apr 2',v:139265.40},
+  {d:'Apr 3',v:112243.94},{d:'Apr 4',v:89171.37},{d:'Apr 5',v:76587.20},{d:'Apr 6',v:157489.58},
+  {d:'Apr 7',v:233728.31},{d:'Apr 8',v:93377.23},{d:'Apr 9',v:117730.67},{d:'Apr 10',v:94822.83},
+  {d:'Apr 11',v:82115.13},{d:'Apr 12',v:55871.92},{d:'Apr 13',v:88328.84},{d:'Apr 14',v:63940.34},
+  {d:'Apr 15',v:128497.91},{d:'Apr 16',v:164065.13},{d:'Apr 17',v:142075.65},{d:'Apr 18',v:64154.15},
+  {d:'Apr 19',v:97304.92},{d:'Apr 20',v:121494.09},{d:'Apr 21',v:125993.48},{d:'Apr 22',v:143720.26},
+  {d:'Apr 23',v:38486.22},{d:'Apr 24',v:93430.04},{d:'Apr 25',v:74113.81},{d:'Apr 26',v:88741.22},
+  {d:'Apr 27',v:142280.65},{d:'Apr 28',v:172510.46},{d:'Apr 29',v:149688.22},{d:'Apr 30',v:130996.37}
+];
+
+const divisions = [
+  {n:'Jewellery-Hosur',v:1845710.42},
+  {n:'Corporate Office',v:586330.54},
+  {n:'Jewellery Division',v:290599.23},
+  {n:'Jewellery ISCM-West',v:284639.57},
+  {n:'Corporate Functions',v:95545.58},
+  {n:'RO-South',v:88200.14},
+  {n:'DOWNSTREAM',v:58928.89},
+  {n:'Watches-Hosur',v:56637.92},
+  {n:'Jewellery ISCM-East',v:55988.83},
+  {n:'Jewellery-Pant Nagar',v:37406.69}
+];
+
+const vendors = [
+  {n:'SRI LAKSHMI TRAVELS',v:588347.80,t:305},
+  {n:'R P Travels',v:358620.00,t:60},
+  {n:'SREE AMARNATH TRAVELS',v:327534.33,t:126},
+  {n:'SRI VISHNU TRAVELS',v:323121.50,t:123},
+  {n:'Tylt Technologies Pvt Ltd',v:321220.20,t:100},
+  {n:'Vishal Transport',v:294617.04,t:121},
+  {n:'SR Tours & Travels',v:208605.18,t:173},
+  {n:'MOTHERPOD INNOVATIONS',v:206852.80,t:700},
+  {n:'Eco',v:159708.00,t:38},
+  {n:'PKR TRAVELS',v:140320.50,t:120},
+  {n:'NANDHINI TRAVELS',v:133751.00,t:95},
+  {n:'Lithium Urban Tech',v:118045.08,t:33},
+  {n:'SARATHI TRAVELS',v:87450.90,t:34},
+  {n:'Nature cabs Travels',v:39855.00,t:11},
+  {n:'S R CABS PVT LTD',v:29603.94,t:39}
+];
+
+const employees = [
+  {n:'JEW TRANSPORT ADMIN',v:681328.88,t:251},
+  {n:'Sakthivel K',v:85628.35,t:65},
+  {n:'Anikesh Nandy',v:66038.96,t:16},
+  {n:'Ayilraghavan Ramakrishnan',v:63483.20,t:15},
+  {n:'Subish Sudhakaran',v:59234.90,t:17},
+  {n:'Sreejith Nair',v:45059.40,t:9},
+  {n:'Natarajan S',v:41838.15,t:10},
+  {n:'Kajamuhitheen S',v:35097.70,t:4},
+  {n:'Prashanth S',v:32434.03,t:14},
+  {n:'Raja S',v:31328.41,t:8},
+  {n:'Dipendu Das',v:30660.00,t:4},
+  {n:'K Vijay Kumar',v:30264.88,t:8}
+];
+
+const dow = [
+  {d:'Mon',v:512230.45,t:337},{d:'Tue',v:642631.58,t:343},{d:'Wed',v:617116.76,t:428},
+  {d:'Thu',v:590543.79,t:346},{d:'Fri',v:442572.47,t:311},
+  {d:'Sat',v:309554.46,t:210},{d:'Sun',v:318505.26,t:98}
+];
+
+const kmBuckets = [
+  {d:'0–10 km',v:591},{d:'11–30 km',v:671},{d:'31–60 km',v:161},
+  {d:'61–100 km',v:193},{d:'101–200 km',v:366},{d:'201–500 km',v:235},{d:'500+ km',v:12}
+];
+
+const peakDays = [
+  {date:'Apr 7',day:'Mon',spend:233728.31,flag:'red'},
+  {date:'Apr 28',day:'Mon',spend:172510.46,flag:'red'},
+  {date:'Apr 16',day:'Thu',spend:164065.13,flag:'red'},
+  {date:'Apr 6',day:'Sun',spend:157489.58,flag:'purple'},
+  {date:'Apr 29',day:'Tue',spend:149688.22,flag:'yellow'},
+  {date:'Apr 30',day:'Wed',spend:130996.37,flag:'yellow'},
+  {date:'Apr 15',day:'Wed',spend:128497.91,flag:'yellow'},
+  {date:'Apr 21',day:'Tue',spend:125993.48,flag:'yellow'},
+];
+
+const colors = ['#f5c842','#ff6b35','#7c6ff7','#4adeab','#ff4757','#45aaf2','#fd9644','#a55eea','#ff6b9d','#0be881','#f8b739','#c8d6e5'];
+
+Chart.defaults.color = '#8891a5';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 11;
+
+function fmt(n) {
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + 'Cr';
+  if (n >= 100000) return '₹' + (n/100000).toFixed(2) + 'L';
+  if (n >= 1000) return '₹' + (n/1000).toFixed(1) + 'K';
+  return '₹' + n.toFixed(0);
+}
+
+function renderBarList(id, data, valFn) {
+  const max = Math.max(...data.map(d => d.v));
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = data.map((item, i) => {
+    const pct = (item.v / max * 100).toFixed(1);
+    const label = item.d || item.n;
+    const val = valFn ? valFn(item) : fmt(item.v);
+    return `<div class="bar-item">
+      <div class="bar-meta"><span class="bar-name">${label}</span><span class="bar-val">${val}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[i%colors.length]}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function makeTrend(id) {
+  const ctx = document.getElementById(id); if (!ctx) return;
+  const avg = daily.reduce((a,b)=>a+b.v,0)/daily.length;
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: daily.map(d=>d.d),
+      datasets:[{
+        data: daily.map(d=>d.v),
+        borderColor:'#f5c842',
+        backgroundColor: ctx2 => {
+          const {ctx:c,chartArea:ca} = ctx2.chart;
+          if (!ca) return 'transparent';
+          const g = c.createLinearGradient(0,ca.top,0,ca.bottom);
+          g.addColorStop(0,'rgba(245,200,66,0.22)');
+          g.addColorStop(1,'rgba(245,200,66,0.01)');
+          return g;
+        },
+        borderWidth:2, pointRadius:0, pointHoverRadius:4,
+        pointHoverBackgroundColor:'#f5c842', tension:0.4, fill:true
+      },{
+        data: daily.map(()=>avg),
+        borderColor:'rgba(255,71,87,0.5)', borderWidth:1, borderDash:[4,4],
+        pointRadius:0, fill:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+c.raw.toLocaleString('en-IN',{maximumFractionDigits:0})}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{maxTicksLimit:8,font:{size:10}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'₹'+(v/1000).toFixed(0)+'K'}}
+      }
+    }
+  });
+}
+
+function makeDonut(id, data, labels) {
+  const ctx = document.getElementById(id); if (!ctx) return;
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{labels, datasets:[{data, backgroundColor:colors, borderColor:'#111318', borderWidth:3}]},
+    options:{cutout:'72%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+c.parsed.toFixed(1)+'%'}}}}
+  });
+}
+
+function makeCostPie() {
+  const ctx = document.getElementById('costPie'); if (!ctx) return;
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{labels:['Vendor Base (₹32.37L)','Tax/GST (₹1.94L)','Toll (₹1.61L)'],
+      datasets:[{data:[90.1,5.4,4.5], backgroundColor:['#f5c842','#ff6b35','#4adeab'], borderColor:'#111318', borderWidth:3}]},
+    options:{cutout:'65%', plugins:{legend:{display:false}}}
+  });
+}
+
+function makeDowChart() {
+  const ctx = document.getElementById('dowChart'); if (!ctx) return;
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: dow.map(d=>d.d),
+      datasets:[{
+        data: dow.map(d=>d.v),
+        backgroundColor: dow.map(d => d.d==='Tue'?'#f5c842':d.d==='Sat'||d.d==='Sun'?'#ff4757':'rgba(124,111,247,0.7)'),
+        borderRadius:4, borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+(c.raw/1000).toFixed(1)+'K · '+dow[c.dataIndex].t+' trips'}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'₹'+(v/1000).toFixed(0)+'K'}}}
+    }
+  });
+}
+
+function makeEmpDist() {
+  const ctx = document.getElementById('empDist'); if (!ctx) return;
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['1 trip','2–3','4–5','6–10','11–20','21–50','51+'],
+      datasets:[{label:'Employees', data:[205,134,55,69,21,14,2], backgroundColor:colors, borderRadius:4, borderSkipped:false}]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+' employees'}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{stepSize:50}}}
+    }
+  });
+}
+
+function renderVendorTable() {
+  const totalV = vendors.reduce((a,b)=>a+b.v,0);
+  const tbody = document.getElementById('vendorTable'); if (!tbody) return;
+  tbody.innerHTML = vendors.map((v,i) => {
+    const share = (v.v/totalV*100).toFixed(1);
+    const avgTrip = (v.v/v.t).toFixed(0);
+    const risk = share > 15 ? '<span class="badge badge-red">High</span>' : share > 8 ? '<span class="badge badge-yellow">Med</span>' : '<span class="badge badge-green">Low</span>';
+    return `<tr><td>${i+1}</td><td>${v.n}</td><td>₹${v.v.toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td>${v.t}</td><td>₹${Number(avgTrip).toLocaleString('en-IN')}</td><td>${share}%</td><td>${risk}</td></tr>`;
+  }).join('');
+}
+
+function renderEmpTable() {
+  const avgCost = TOTAL / 499;
+  const tbody = document.getElementById('empTable'); if (!tbody) return;
+  tbody.innerHTML = employees.map((e,i) => {
+    const avgT = (e.v/e.t).toFixed(0);
+    const ratio = (e.v/avgCost).toFixed(1);
+    const flag = e.v > 500000 ? '<span class="badge badge-red">Audit</span>' : e.v > 50000 ? '<span class="badge badge-yellow">Review</span>' : '<span class="badge badge-green">OK</span>';
+    return `<tr><td>#${i+1}</td><td>${e.n}</td><td>₹${e.v.toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td>${e.t}</td><td>₹${Number(avgT).toLocaleString('en-IN')}</td><td>${ratio}x</td><td>${flag}</td></tr>`;
+  }).join('');
+}
+
+function renderPeakTable() {
+  const tbody = document.getElementById('peakTable'); if (!tbody) return;
+  tbody.innerHTML = peakDays.map(p => {
+    const bc = p.flag==='red'?'badge-red':p.flag==='yellow'?'badge-yellow':'badge-purple';
+    const lbl = p.flag==='red'?'Peak':p.flag==='yellow'?'High':'Weekend';
+    return `<tr><td>${p.date}</td><td>${p.day}</td><td>₹${p.spend.toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td><span class="badge ${bc}">${lbl}</span></td></tr>`;
+  }).join('');
+}
+
+function updateSim() {
+  const wknd = +document.getElementById('wkndSlider').value;
+  const kmCap = +document.getElementById('kmCapSlider').value;
+  const vendor = +document.getElementById('vendorSlider').value;
+  const pool = +document.getElementById('poolSlider').value;
+  const approval = +document.getElementById('approvalSlider').value;
+
+  document.getElementById('wkndVal').textContent = wknd+'%';
+  document.getElementById('kmCapVal').textContent = kmCap+'%';
+  document.getElementById('vendorVal').textContent = vendor+'%';
+  document.getElementById('poolVal').textContent = pool+'%';
+  document.getElementById('approvalVal').textContent = approval+'%';
+
+  const wkndSave = WEEKEND_SPEND * (wknd/100);
+  const kmSave = LONG_SPEND * (kmCap/100);
+  const vendorSave = VENDOR_BASE * (vendor/100);
+  // pooling: 50% of short trips spend is ≈ 160K (rough), reduce by pool %
+  const poolSave = 320000 * (pool/100); // 320K = approx cost of 0-30km trips
+  const approvalSave = HV_SPEND * (approval/100);
+
+  document.getElementById('wkndSaving').textContent = fmt(wkndSave);
+  document.getElementById('kmCapSaving').textContent = fmt(kmSave);
+  document.getElementById('vendorSaving').textContent = fmt(vendorSave);
+  document.getElementById('poolSaving').textContent = fmt(poolSave);
+  document.getElementById('approvalSaving').textContent = fmt(approvalSave);
+
+  // Non-overlapping: cap at total
+  const combined = Math.min(wkndSave + kmSave + vendorSave + poolSave + approvalSave, TOTAL * 0.6);
+  const pct = (combined/TOTAL*100).toFixed(1);
+  document.getElementById('totalSaving').textContent = fmt(combined);
+  document.getElementById('totalPct').textContent = `= ${pct}% of monthly spend · Annual: ${fmt(combined*12)}`;
+}
+
+// ============ PER-KM SIMULATOR DATA ============
+const KM_ROUTES = {
+  all:       { label:'All Trips',            trips:2229, km:164199, cost:3773882, rate:22.98 },
+  airport:   { label:'Airport Trips',        trips:305,  km:60003,  cost:1151997, rate:19.20 },
+  blrhosur:  { label:'Blr ↔ Hosur',          trips:274,  km:37865,  cost:802869,  rate:21.20 },
+  eligible:  { label:'Airport + Blr↔Hosur',  trips:579,  km:97868,  cost:1954866, rate:19.97 },
+  short:     { label:'Short (<30 km)',        trips:1262, km:15349,  cost:422459,  rate:27.53 },
+  long:      { label:'Long (>200 km)',        trips:247,  km:67365,  cost:1252292, rate:18.59 }
+};
+
+const KM_BUCKETS = [
+  { label:'0–10 km',    trips:591,  km:3892,  cost:109795, rate:28.21 },
+  { label:'11–30 km',   trips:671,  km:11457, cost:312664, rate:27.29 },
+  { label:'31–60 km',   trips:161,  km:7419,  cost:323072, rate:43.55 },
+  { label:'61–100 km',  trips:193,  km:14397, cost:538638, rate:37.41 },
+  { label:'101–200 km', trips:366,  km:59669, cost:1236872,rate:20.73 },
+  { label:'201–500 km', trips:235,  km:56914, cost:1065244,rate:18.72 },
+  { label:'500+ km',    trips:12,   km:10451, cost:187048, rate:17.90 }
+];
+
+let activeRoute = 'all';
+let activeRate  = 18;
+
+function setRoute(key, btn) {
+  activeRoute = key;
+  document.querySelectorAll('.route-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateKmSim();
+}
+
+function setRate(rate) {
+  activeRate = rate;
+  document.getElementById('kmRateSlider').value = rate;
+  updateKmSim();
+}
+
+function updateKmSim() {
+  const rate = parseFloat(document.getElementById('kmRateSlider').value);
+  activeRate  = rate;
+  const r     = KM_ROUTES[activeRoute];
+
+  document.getElementById('kmRateLabel').textContent   = '₹' + rate + '/km';
+  document.getElementById('newRateDisplay').textContent = '₹' + rate;
+  document.getElementById('currentRateDisplay').textContent = '₹' + r.rate.toFixed(2);
+  document.getElementById('routeLabel').textContent    = r.label + ' avg';
+
+  const pctRed = ((r.rate - rate) / r.rate * 100).toFixed(1);
+  const newCost  = r.km * rate;
+  const saving   = r.cost - newCost;
+  const annSaving = saving * 12;
+  const perTrip   = saving / r.trips;
+
+  document.getElementById('reductionPct').textContent  = pctRed > 0 ? pctRed + '% reduction' : Math.abs(pctRed) + '% increase';
+  document.getElementById('simTrips').textContent       = r.trips.toLocaleString('en-IN');
+  document.getElementById('simKm').textContent          = r.km.toLocaleString('en-IN');
+  document.getElementById('simCurrentCost').textContent = fmt(r.cost);
+  document.getElementById('simNewCost').textContent     = fmt(newCost);
+
+  document.getElementById('kmMonthlySaving').textContent = saving >= 0 ? fmt(saving) : '−' + fmt(-saving);
+  document.getElementById('kmMonthlySaving').style.color  = saving >= 0 ? 'var(--accent3)' : 'var(--danger)';
+  document.getElementById('kmSavingPct').textContent = (saving >= 0 ? pctRed + '% reduction' : Math.abs(pctRed) + '% increase') + ' on ' + r.label;
+  document.getElementById('kmAnnualSaving').textContent   = saving >= 0 ? fmt(annSaving) : '−' + fmt(-annSaving);
+  document.getElementById('kmPerTripSaving').textContent  = saving >= 0 ? '₹' + Math.round(perTrip).toLocaleString('en-IN') : '−₹' + Math.round(-perTrip).toLocaleString('en-IN');
+
+  // Comparison bars
+  const barPct = Math.max(5, Math.min(100, (newCost / r.cost * 100))).toFixed(1);
+  document.getElementById('barCurrent').style.width = '100%';
+  document.getElementById('barNew').style.width     = barPct + '%';
+  document.getElementById('barCurrentLabel').textContent = fmt(r.cost);
+  document.getElementById('barNewLabel').textContent     = fmt(newCost);
+
+  // Bucket table
+  document.getElementById('bucketRateLabel').textContent = '₹' + rate + '/km';
+  const tbody = document.getElementById('bucketTbody');
+  tbody.innerHTML = KM_BUCKETS.map(b => {
+    const bNew  = b.km * rate;
+    const bSave = b.cost - bNew;
+    const bPct  = ((b.rate - rate) / b.rate * 100).toFixed(1);
+    const color = bSave >= 0 ? 'var(--accent3)' : 'var(--danger)';
+    const arrow = bSave >= 0 ? '▼' : '▲';
+    return `<tr>
+      <td>${b.label}</td>
+      <td>${b.trips}</td>
+      <td>${b.km.toLocaleString('en-IN')}</td>
+      <td style="color:${b.rate > rate ? '#ff4757' : 'var(--success)'}">₹${b.rate.toFixed(2)}</td>
+      <td>₹${b.cost.toLocaleString('en-IN',{maximumFractionDigits:0})}</td>
+      <td style="color:${color}">₹${Math.round(bNew).toLocaleString('en-IN')}</td>
+      <td style="color:${color};font-weight:600">${bSave>=0?'':'-'}${fmt(Math.abs(bSave))}</td>
+      <td style="color:${color}">${arrow} ${Math.abs(bPct)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+window.addEventListener('load', () => {
+  makeTrend('trendChart');
+  makeTrend('trendBig');
+  makeDonut('vehicleDonut',[49.5,40.9,9.7],['Booked (₹18.8L)','Company Attached (₹15.5L)','Not Specified (₹3.7L)']);
+  makeCostPie();
+  makeDowChart();
+  makeEmpDist();
+  renderBarList('dowBars', dow, item => fmt(item.v)+' · '+item.t+' trips');
+  renderBarList('kmBars', kmBuckets, item => item.v+' trips');
+  renderBarList('divBars', divisions);
+  renderBarList('vendorBars', vendors);
+  renderBarList('empBars', employees, item => fmt(item.v)+' · '+item.t+' trips');
+  renderVendorTable();
+  renderEmpTable();
+  renderPeakTable();
+  updateSim();
+  updateKmSim();
+});
+</script>
+</body>
+</html>

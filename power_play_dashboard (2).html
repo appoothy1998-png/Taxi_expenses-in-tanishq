@@ -1,0 +1,448 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem 0;font-size:14px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.title-group{display:flex;align-items:center;gap:10px}
+.title-icon{width:36px;height:36px;border-radius:var(--border-radius-md);background:#E1F5EE;display:flex;align-items:center;justify-content:center}
+.title-icon i{font-size:20px;color:#0F6E56}
+.title-text{font-size:20px;font-weight:500;color:var(--color-text-primary);letter-spacing:-0.01em}
+.title-sub{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.hbadges{display:flex;gap:6px;flex-wrap:wrap}
+.bdg{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.bdg-g{background:#E1F5EE;color:#085041}
+.bdg-a{background:#FAEEDA;color:#633806}
+.tab-row{display:flex;gap:0;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1.25rem;width:fit-content}
+.tab{padding:7px 18px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-primary);border:none;transition:all .15s}
+.tab.on{background:#E1F5EE;color:#085041;font-weight:500}
+.tab:not(:last-child){border-right:0.5px solid var(--color-border-secondary)}
+.section{display:none}
+.section.on{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.25rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.85rem 1rem}
+.kpi-lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;display:flex;align-items:center;gap:3px}
+.kpi-val{font-size:22px;font-weight:500;line-height:1.1}
+.kpi-unit{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.panel-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:1.25rem}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+.panel-full{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;margin-bottom:1.25rem}
+.ptitle{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.ptitle i{font-size:15px;color:var(--color-text-secondary)}
+.ch220{position:relative;width:100%;height:220px}
+.ch180{position:relative;width:100%;height:180px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--color-text-secondary);margin-bottom:8px}
+.leg span{display:flex;align-items:center;gap:4px}
+.lsq{width:9px;height:9px;border-radius:2px;display:inline-block}
+.insight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1.25rem}
+.ins{border-radius:var(--border-radius-md);padding:.75rem 1rem;border-left:3px solid transparent;border-radius:0}
+.ins-g{background:#E1F5EE;border-color:#1D9E75}
+.ins-o{background:#FAEEDA;border-color:#EF9F27}
+.ins-b{background:#E6F1FB;border-color:#378ADD}
+.ins-lbl{font-size:11px;font-weight:500;margin-bottom:2px}
+.ins-g .ins-lbl{color:#085041}.ins-o .ins-lbl{color:#633806}.ins-b .ins-lbl{color:#0C447C}
+.ins-val{font-size:18px;font-weight:500}
+.ins-g .ins-val{color:#0F6E56}.ins-o .ins-val{color:#854F0B}.ins-b .ins-val{color:#185FA5}
+.ins-sub{font-size:11px;margin-top:1px}
+.ins-g .ins-sub{color:#0F6E56}.ins-o .ins-sub{color:#854F0B}.ins-b .ins-sub{color:#185FA5}
+.sim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:1.25rem}
+.sim-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem}
+.sim-lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.sim-display{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.sim-hint{font-size:11px;color:var(--color-text-tertiary);margin-top:4px;display:flex;justify-content:space-between}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.seg-btn{flex:1;min-width:70px;padding:7px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:12px;text-align:center;color:var(--color-text-secondary);transition:all .15s;line-height:1.4}
+.seg-btn.on{background:#E1F5EE;border-color:#1D9E75;color:#085041;font-weight:500}
+.sim-result{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;margin-bottom:1.25rem}
+.sim-res-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sr-item{text-align:center}
+.sr-val{font-size:18px;font-weight:500}
+.sr-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.reduction-bar{margin:1rem 0}
+.rbar-track{height:20px;background:var(--color-background-secondary);border-radius:10px;overflow:hidden;position:relative}
+.rbar-fill{height:100%;border-radius:10px;display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:500;transition:width .4s ease}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-leg{flex:1}
+.donut-item{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:12px;color:var(--color-text-secondary)}
+.donut-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.ask-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:.5rem}
+.ask-btn{padding:9px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:12px;color:var(--color-text-secondary);text-align:left;display:flex;align-items:center;gap:7px;transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Power Play — interactive CO₂ emissions dashboard comparing petrol vs EV with simulator and charts</h2>
+
+<div class="header">
+  <div class="title-group">
+    <div class="title-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+    <div>
+      <div class="title-text">Power Play</div>
+      <div class="title-sub">Petrol vs EV — CO₂ emissions tracker</div>
+    </div>
+  </div>
+  <div class="hbadges">
+    <span class="bdg bdg-g" id="hbdg-save">Saving 11.55 t CO₂</span>
+    <span class="bdg bdg-a" id="hbdg-pct">100% reduction</span>
+  </div>
+</div>
+
+<div class="tab-row">
+  <div class="tab on" onclick="switchTab('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:4px"></i>Dashboard</div>
+  <div class="tab" onclick="switchTab('simulator',this)"><i class="ti ti-adjustments-horizontal" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:4px"></i>Simulator</div>
+  <div class="tab" onclick="switchTab('charts',this)"><i class="ti ti-chart-line" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:4px"></i>Charts</div>
+</div>
+
+<div id="tab-dashboard" class="section on">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-lbl"><i class="ti ti-road" aria-hidden="true" style="font-size:13px"></i> Distance</div>
+      <div class="kpi-val" id="kpi-km">60,000</div>
+      <div class="kpi-unit">kilometres</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><i class="ti ti-flame" aria-hidden="true" style="font-size:13px"></i> Petrol CO₂</div>
+      <div class="kpi-val" id="kpi-petrol" style="color:#D85A30">11.55</div>
+      <div class="kpi-unit">tonnes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><i class="ti ti-bolt" aria-hidden="true" style="font-size:13px"></i> EV CO₂</div>
+      <div class="kpi-val" id="kpi-ev" style="color:#1D9E75">0.00</div>
+      <div class="kpi-unit">tonnes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><i class="ti ti-leaf" aria-hidden="true" style="font-size:13px"></i> CO₂ saved</div>
+      <div class="kpi-val" id="kpi-saved" style="color:#185FA5">11.55</div>
+      <div class="kpi-unit">tonnes</div>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="ins ins-g">
+      <div class="ins-lbl">Reduction</div>
+      <div class="ins-val" id="ins-pct">100%</div>
+      <div class="ins-sub">vs petrol baseline</div>
+    </div>
+    <div class="ins ins-o">
+      <div class="ins-lbl">Energy needed (EV)</div>
+      <div class="ins-val" id="ins-kwh">12,000 kWh</div>
+      <div class="ins-sub">at 0.2 kWh/km</div>
+    </div>
+    <div class="ins ins-b">
+      <div class="ins-lbl">Trees equivalent</div>
+      <div class="ins-val" id="ins-trees">578</div>
+      <div class="ins-sub">trees absorbing CO₂/yr</div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-chart-donut" aria-hidden="true"></i> Emissions share</div>
+      <div class="donut-wrap">
+        <div style="position:relative;width:110px;height:110px;flex-shrink:0">
+          <canvas id="ch-donut" role="img" aria-label="Donut chart: EV CO2 share vs CO2 saved from petrol baseline">EV share vs savings donut.</canvas>
+        </div>
+        <div class="donut-leg">
+          <div class="donut-item"><span class="donut-dot" style="background:#D85A30"></span><span>EV CO₂: <strong id="dl-ev">0%</strong></span></div>
+          <div class="donut-item"><span class="donut-dot" style="background:#1D9E75"></span><span>Saved: <strong id="dl-saved">100%</strong></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-gauge" aria-hidden="true"></i> Reduction meter</div>
+      <div style="display:flex;flex-direction:column;align-items:center;padding:.25rem 0">
+        <canvas id="ch-gauge" width="190" height="105" role="img" aria-label="Semicircle gauge showing CO2 reduction percentage">Gauge showing reduction.</canvas>
+        <div style="font-size:22px;font-weight:500;margin-top:2px" id="gauge-val">100%</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">CO₂ reduction vs petrol</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-full">
+    <div class="ptitle"><i class="ti ti-chart-bar" aria-hidden="true"></i> Grid comparison — CO₂ across charging types</div>
+    <div class="leg">
+      <span><span class="lsq" style="background:#D85A30"></span>Petrol baseline</span>
+      <span><span class="lsq" style="background:#1D9E75"></span>EV emissions</span>
+      <span><span class="lsq" style="background:#378ADD"></span>CO₂ saved</span>
+    </div>
+    <div class="ch220"><canvas id="ch-grid" role="img" aria-label="Grouped bar chart comparing petrol vs EV CO2 across solar, clean, global average, and India grid types">Grid comparison bar chart.</canvas></div>
+  </div>
+
+  <div class="ask-grid">
+    <button class="ask-btn" onclick="sendPrompt('How can I further reduce my CO2 footprint beyond switching to an EV?')"><i class="ti ti-message-circle" aria-hidden="true" style="font-size:15px"></i> How to reduce further ↗</button>
+    <button class="ask-btn" onclick="sendPrompt('What is the cost comparison between running a petrol car vs EV for 5000 litres equivalent in India?')"><i class="ti ti-currency-rupee" aria-hidden="true" style="font-size:15px"></i> Cost comparison India ↗</button>
+    <button class="ask-btn" onclick="sendPrompt('Which EV models are best suited for India in 2026?')"><i class="ti ti-car" aria-hidden="true" style="font-size:15px"></i> Best EVs for India ↗</button>
+    <button class="ask-btn" onclick="sendPrompt('How do carbon offsets work and how much would it cost to offset 11.55 tonnes of CO2?')"><i class="ti ti-tree" aria-hidden="true" style="font-size:15px"></i> Carbon offset costs ↗</button>
+  </div>
+</div>
+
+<div id="tab-simulator" class="section">
+  <div class="sim-grid">
+    <div class="sim-card">
+      <div class="sim-lbl"><i class="ti ti-gas-station" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i> Petrol volume</div>
+      <div class="sim-display" id="s-litres">5,000 L</div>
+      <input type="range" min="100" max="20000" step="100" value="5000" id="sl-litres" style="width:100%">
+      <div class="sim-hint"><span>100 L</span><span>20,000 L</span></div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-lbl"><i class="ti ti-car" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i> Fuel efficiency</div>
+      <div class="sim-display" id="s-kml">12.0 km/L</div>
+      <input type="range" min="5" max="25" step="0.5" value="12" id="sl-kml" style="width:100%">
+      <div class="sim-hint"><span>5 km/L</span><span>25 km/L</span></div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-lbl"><i class="ti ti-road" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i> Distance (km)</div>
+      <div class="sim-display" id="s-km">60,000 km</div>
+      <input type="range" min="1000" max="200000" step="1000" value="60000" id="sl-km" style="width:100%">
+      <div class="sim-hint"><span>1,000 km</span><span>200,000 km</span></div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-lbl"><i class="ti ti-bolt" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i> EV efficiency</div>
+      <div class="sim-display" id="s-eveff">0.20 kWh/km</div>
+      <input type="range" min="0.10" max="0.40" step="0.01" value="0.20" id="sl-eveff" style="width:100%">
+      <div class="sim-hint"><span>0.10</span><span>0.40 kWh/km</span></div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:.5rem;font-size:12px;color:var(--color-text-secondary);font-weight:500">Grid type for EV charging</div>
+  <div class="seg" id="grid-seg">
+    <div class="seg-btn on" data-g="0" onclick="pickGrid(this)"><i class="ti ti-sun" aria-hidden="true"></i> Solar/wind<br><span style="font-size:10px;opacity:.7">0 g/kWh</span></div>
+    <div class="seg-btn" data-g="250" onclick="pickGrid(this)"><i class="ti ti-wind" aria-hidden="true"></i> Clean grid<br><span style="font-size:10px;opacity:.7">250 g/kWh</span></div>
+    <div class="seg-btn" data-g="400" onclick="pickGrid(this)"><i class="ti ti-world" aria-hidden="true"></i> Global avg<br><span style="font-size:10px;opacity:.7">400 g/kWh</span></div>
+    <div class="seg-btn" data-g="710" onclick="pickGrid(this)"><i class="ti ti-building-factory-2" aria-hidden="true"></i> India grid<br><span style="font-size:10px;opacity:.7">710 g/kWh</span></div>
+  </div>
+
+  <div class="sim-result">
+    <div style="font-size:12px;color:var(--color-text-secondary);font-weight:500;margin-bottom:10px">Live results</div>
+    <div class="sim-res-row">
+      <div class="sr-item">
+        <div class="sr-val" id="sr-petrol" style="color:#D85A30">11.55 t</div>
+        <div class="sr-lbl">Petrol CO₂</div>
+      </div>
+      <div class="sr-item">
+        <div class="sr-val" id="sr-ev" style="color:#1D9E75">0.00 t</div>
+        <div class="sr-lbl">EV CO₂</div>
+      </div>
+      <div class="sr-item">
+        <div class="sr-val" id="sr-saved" style="color:#185FA5">11.55 t</div>
+        <div class="sr-lbl">CO₂ saved</div>
+      </div>
+      <div class="sr-item">
+        <div class="sr-val" id="sr-pct" style="color:#085041">100%</div>
+        <div class="sr-lbl">Reduction</div>
+      </div>
+    </div>
+    <div class="reduction-bar">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:5px">
+        <span>Reduction level</span><span id="rb-pct-lbl">100%</span>
+      </div>
+      <div class="rbar-track">
+        <div class="rbar-fill" id="rbar-fill" style="width:100%;background:#1D9E75;color:#04342C">100%</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">
+      <i class="ti ti-info-circle" aria-hidden="true" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>
+      Adjusting km slider overrides litres × efficiency; adjusting litres or efficiency recalculates km.
+    </div>
+  </div>
+</div>
+
+<div id="tab-charts" class="section">
+  <div class="panel-row">
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-chart-line" aria-hidden="true"></i> CO₂ vs litres consumed</div>
+      <div class="leg">
+        <span><span class="lsq" style="background:#D85A30"></span>Petrol</span>
+        <span><span class="lsq" style="background:#1D9E75"></span>EV</span>
+        <span><span class="lsq" style="background:#378ADD;opacity:.6"></span>Saved</span>
+      </div>
+      <div class="ch220"><canvas id="ch-litres" role="img" aria-label="Line chart showing CO2 emissions in tonnes vs litres of petrol consumed">Petrol CO2 rises linearly; EV stays lower.</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-chart-area" aria-hidden="true"></i> CO₂ vs kilometres driven</div>
+      <div class="leg">
+        <span><span class="lsq" style="background:#D85A30"></span>Petrol</span>
+        <span><span class="lsq" style="background:#1D9E75"></span>EV</span>
+        <span><span class="lsq" style="background:#378ADD;opacity:.6"></span>Saved</span>
+      </div>
+      <div class="ch220"><canvas id="ch-km" role="img" aria-label="Line chart showing CO2 emissions in tonnes vs kilometres driven">Emissions plotted against distance.</canvas></div>
+    </div>
+  </div>
+
+  <div class="panel-full">
+    <div class="ptitle"><i class="ti ti-chart-bar" aria-hidden="true"></i> Grid type comparison</div>
+    <div class="leg">
+      <span><span class="lsq" style="background:#D85A30"></span>Petrol baseline</span>
+      <span><span class="lsq" style="background:#1D9E75"></span>EV emissions</span>
+      <span><span class="lsq" style="background:#378ADD"></span>CO₂ saved</span>
+    </div>
+    <div class="ch220"><canvas id="ch-grid2" role="img" aria-label="Grouped bar chart comparing emissions across solar, clean, global, and India grid types">Grid comparison bars.</canvas></div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let litres=5000,kml=12,gridFactor=0,evEff=0.20,kmOverride=null;
+const CO2L=2.31;
+
+function calc(){
+  const km=kmOverride!==null?kmOverride:litres*kml;
+  const petrol=litres*CO2L/1000;
+  const kwh=km*evEff;
+  const ev=kwh*gridFactor/1e6;
+  const saved=petrol-ev;
+  const pct=Math.round((saved/petrol)*100);
+  return{km,petrol,ev,saved,pct,kwh};
+}
+
+function pickGrid(el){
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  gridFactor=+el.dataset.g;
+  update();
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('tab-'+id).classList.add('on');
+  if(id==='charts'){setTimeout(()=>{cL&&cL.resize();cK&&cK.resize();cG2&&cG2.resize();},50);}
+}
+
+function update(){
+  const e=calc();
+  document.getElementById('hbdg-save').textContent='Saving '+e.saved.toFixed(2)+' t CO₂';
+  document.getElementById('hbdg-pct').textContent=e.pct+'% reduction';
+  document.getElementById('kpi-km').textContent=Math.round(e.km).toLocaleString();
+  document.getElementById('kpi-petrol').textContent=e.petrol.toFixed(2);
+  document.getElementById('kpi-ev').textContent=e.ev.toFixed(2);
+  document.getElementById('kpi-saved').textContent=e.saved.toFixed(2);
+  document.getElementById('ins-pct').textContent=e.pct+'%';
+  document.getElementById('ins-kwh').textContent=Math.round(e.kwh).toLocaleString()+' kWh';
+  document.getElementById('ins-trees').textContent=Math.round(e.saved/0.02).toLocaleString();
+  document.getElementById('s-litres').textContent=litres.toLocaleString()+' L';
+  document.getElementById('s-kml').textContent=kml.toFixed(1)+' km/L';
+  document.getElementById('s-km').textContent=Math.round(e.km).toLocaleString()+' km';
+  document.getElementById('s-eveff').textContent=evEff.toFixed(2)+' kWh/km';
+  document.getElementById('sr-petrol').textContent=e.petrol.toFixed(2)+' t';
+  document.getElementById('sr-ev').textContent=e.ev.toFixed(2)+' t';
+  document.getElementById('sr-saved').textContent=e.saved.toFixed(2)+' t';
+  document.getElementById('sr-pct').textContent=e.pct+'%';
+  document.getElementById('rb-pct-lbl').textContent=e.pct+'%';
+  document.getElementById('gauge-val').textContent=e.pct+'%';
+  const rw=Math.max(4,e.pct);
+  const rf=document.getElementById('rbar-fill');
+  rf.style.width=rw+'%';
+  rf.style.background=e.pct>70?'#1D9E75':e.pct>35?'#EF9F27':'#D85A30';
+  rf.style.color=e.pct>70?'#04342C':e.pct>35?'#412402':'#4A1B0C';
+  rf.textContent=e.pct+'%';
+  const evPct=Math.max(0,Math.round((e.ev/e.petrol)*100));
+  const svPct=100-evPct;
+  document.getElementById('dl-ev').textContent=evPct+'%';
+  document.getElementById('dl-saved').textContent=svPct+'%';
+  if(cD){cD.data.datasets[0].data=[evPct,svPct];cD.update();}
+  drawGauge(e.pct);
+  updateCharts(e);
+}
+
+function lineData(axis){
+  const steps=8;
+  const labels=[],pd=[],ed=[],sd=[];
+  for(let i=1;i<=steps;i++){
+    const f=i/steps;
+    const l=litres*f;
+    const km=axis==='km'?e_km()*f:l*kml;
+    const p=l*CO2L/1000;
+    const ev=(km*evEff*gridFactor)/1e6;
+    labels.push(axis==='l'?Math.round(l).toLocaleString()+' L':Math.round(km).toLocaleString()+' km');
+    pd.push(+p.toFixed(3));
+    ed.push(+ev.toFixed(3));
+    sd.push(+(p-ev).toFixed(3));
+  }
+  return{labels,pd,ed,sd};
+}
+function e_km(){return kmOverride!==null?kmOverride:litres*kml;}
+
+const LOPTS={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#888',autoSkip:false,maxRotation:38},grid:{color:'rgba(128,128,128,0.07)'}},y:{ticks:{font:{size:10},color:'#888',callback:v=>v.toFixed(1)+'t'},grid:{color:'rgba(128,128,128,0.07)'}}}};
+
+let cL,cK,cG,cG2,cD;
+
+function mkLine(id,d){
+  return new Chart(document.getElementById(id),{type:'line',data:{labels:d.labels,datasets:[
+    {label:'Petrol',data:d.pd,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.06)',borderWidth:2,pointRadius:3,tension:0.35,fill:true},
+    {label:'EV',data:d.ed,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.06)',borderWidth:2,pointRadius:3,tension:0.35,fill:true},
+    {label:'Saved',data:d.sd,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.05)',borderWidth:1.5,pointRadius:2,tension:0.35,fill:false,borderDash:[4,3]}
+  ]},options:LOPTS});
+}
+
+function gridBarData(){
+  const grids=[0,250,400,710];
+  const gl=['Solar','Clean','Global','India'];
+  const gp=grids.map(()=>+(litres*CO2L/1000).toFixed(2));
+  const ge=grids.map(g=>+(litres*(kmOverride!==null?kmOverride:litres*kml)/litres*kml*evEff*g/1e6).toFixed(2));
+  const gs=gp.map((p,i)=>+(p-ge[i]).toFixed(2));
+  return{gl,gp,ge,gs};
+}
+
+function updateCharts(e){
+  if(cL){
+    const ld=lineData('l');
+    cL.data.labels=ld.labels;cL.data.datasets[0].data=ld.pd;cL.data.datasets[1].data=ld.ed;cL.data.datasets[2].data=ld.sd;cL.update();
+  }
+  if(cK){
+    const kd=lineData('km');
+    cK.data.labels=kd.labels;cK.data.datasets[0].data=kd.pd;cK.data.datasets[1].data=kd.ed;cK.data.datasets[2].data=kd.sd;cK.update();
+  }
+  const gb=gridBarData();
+  const barOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888',callback:v=>v+'t'},grid:{color:'rgba(128,128,128,0.07)'}}}};
+  if(cG){cG.data.labels=gb.gl;cG.data.datasets[0].data=gb.gp;cG.data.datasets[1].data=gb.ge;cG.data.datasets[2].data=gb.gs;cG.update();}
+  if(cG2){cG2.data.labels=gb.gl;cG2.data.datasets[0].data=gb.gp;cG2.data.datasets[1].data=gb.ge;cG2.data.datasets[2].data=gb.gs;cG2.update();}
+}
+
+function drawGauge(pct){
+  const c=document.getElementById('ch-gauge');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,cx=W/2,cy=H-8,r=72;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,2*Math.PI);
+  ctx.lineWidth=13;ctx.strokeStyle='rgba(128,128,128,0.13)';ctx.stroke();
+  const col=pct>70?'#1D9E75':pct>35?'#EF9F27':'#D85A30';
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,Math.PI+(pct/100)*Math.PI);
+  ctx.lineWidth=13;ctx.strokeStyle=col;ctx.stroke();
+  const a=Math.PI+(pct/100)*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*(r-18),cy+Math.sin(a)*(r-18));
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,5,0,2*Math.PI);ctx.fillStyle=col;ctx.fill();
+}
+
+window.addEventListener('load',()=>{
+  const gb=gridBarData();
+  const barOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#888'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#888',callback:v=>v+'t'},grid:{color:'rgba(128,128,128,0.07)'}}}};
+  cG=new Chart(document.getElementById('ch-grid'),{type:'bar',data:{labels:gb.gl,datasets:[
+    {label:'Petrol',data:gb.gp,backgroundColor:'rgba(216,90,48,0.7)',borderRadius:3},
+    {label:'EV',data:gb.ge,backgroundColor:'rgba(29,158,117,0.7)',borderRadius:3},
+    {label:'Saved',data:gb.gs,backgroundColor:'rgba(55,138,221,0.7)',borderRadius:3}
+  ]},options:barOpts});
+
+  cD=new Chart(document.getElementById('ch-donut'),{type:'doughnut',data:{labels:['EV CO₂','Saved'],datasets:[{data:[0,100],backgroundColor:['#D85A30','#1D9E75'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:true,cutout:'68%',plugins:{legend:{display:false}}}});
+
+  const ld=lineData('l');cL=mkLine('ch-litres',ld);
+  const kd=lineData('km');cK=mkLine('ch-km',kd);
+  cG2=new Chart(document.getElementById('ch-grid2'),{type:'bar',data:{labels:gb.gl,datasets:[
+    {label:'Petrol',data:gb.gp,backgroundColor:'rgba(216,90,48,0.7)',borderRadius:3},
+    {label:'EV',data:gb.ge,backgroundColor:'rgba(29,158,117,0.7)',borderRadius:3},
+    {label:'Saved',data:gb.gs,backgroundColor:'rgba(55,138,221,0.7)',borderRadius:3}
+  ]},options:barOpts});
+
+  drawGauge(100);
+});
+
+let kmUserDriven=false;
+document.getElementById('sl-litres').addEventListener('input',e=>{litres=+e.target.value;kmUserDriven=false;kmOverride=null;update();});
+document.getElementById('sl-kml').addEventListener('input',e=>{kml=+e.target.value;if(!kmUserDriven)kmOverride=null;update();});
+document.getElementById('sl-km').addEventListener('input',e=>{kmOverride=+e.target.value;kmUserDriven=true;document.getElementById('s-km').textContent=kmOverride.toLocaleString()+' km';update();});
+document.getElementById('sl-eveff').addEventListener('input',e=>{evEff=+e.target.value;update();});
+</script>
